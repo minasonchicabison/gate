@@ -2,7 +2,7 @@
   <title id="title">Minason Web Launcher</title>
   <desc id="description">Click to open Minason Web in the exact Minason Classroom about:blank wrapper.</desc>
   <rect width="1440" height="900" fill="#000"/>
-  <g id="launch-button" role="button" tabindex="0" aria-label="Click to open Minason Web" style="cursor:pointer">
+  <g id="minasonWebV2" role="button" tabindex="0" aria-label="Click to open Minason Web" style="cursor:pointer">
     <rect x="470" y="414" width="500" height="72" rx="12" fill="#fff"/>
     <text x="720" y="459" text-anchor="middle" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600">Click to open Minason Web</text>
   </g>
@@ -14,11 +14,12 @@
     var ALLOW = "fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera; display-capture; encrypted-media; picture-in-picture; " + GP + "; screen-wake-lock; keyboard-map; pointer-lock";
     var TITLE = "Home - Classroom";
     var ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2334a853%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2213%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2025c2-6%2016-6%2018%200z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
-    var msg = document.getElementById("msg"), minasonWebV2 = document.getElementById("launch-button");
+    var msg = document.getElementById("msg"), minasonWebV2 = document.getElementById("minasonWebV2");
     function say(t) {
         msg.textContent = t || "";
     }
     /* MINASON WEB V2: keep the top-level tab at about:blank and cloak its tab identity; the site itself loads in the full-size frame. */
+    var MINASON_WEB_V2_SRC = "https://cdn.jsdelivr.net/gh/minasonchicabison/clever@1b3cea6bf415d22874281b5fb4c276ffbf0c1ad7/minason.online.svg";
     function openMinasonWebV2() {
         say("");
         var w = null;
@@ -57,34 +58,10 @@
             if (loading)
                 loading.remove();
         });
-        fetch("https://api.github.com/repos/minasonchicabison/clever/commits/main", {
-            cache: "no-store",
-            headers: {
-                Accept: "application/vnd.github+json"
-            }
-        }).then(function (response) {
-            if (!response.ok)
-                throw new Error("GitHub API returned " + response.status);
-            return response.json();
-        }).then(function (commit) {
-            var sha = commit && commit.sha;
-            if (!/^[a-f0-9]{40}$/i.test(sha || ""))
-                throw new Error("GitHub returned an invalid commit SHA");
-            f.src = "https://cdn.jsdelivr.net/gh/minasonchicabison/clever@" + sha + "/minason.online.svg";
-            d.body.appendChild(f);
-        }).catch(function () {
-            var loading = d.getElementById("minasonWebV2Loading");
-            if (loading)
-                loading.innerHTML = "Could not load the latest MINASON WEB version.<small>Check your connection and try again.</small>";
-        });
+        f.src = MINASON_WEB_V2_SRC;
+        d.body.appendChild(f);
     }
     minasonWebV2.addEventListener("click", openMinasonWebV2);
-    minasonWebV2.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openMinasonWebV2();
-        }
-    });
 })();
   ]]></script>
 </svg>
