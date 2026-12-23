@@ -1,9 +1,13 @@
 # Minason Web Launcher
 
-A minimal single-button SVG launcher for Minason Web.
+A single-button SVG launcher for Minason Web.
 
-Clicking the button synchronously opens a detached `about:blank` tab and builds the same full-screen wrapper used by the Minason Classroom launcher: classroom-style tab title and favicon, dark loading screen, and an iframe with the supported fullscreen, media, clipboard, camera, microphone, pointer-lock, and gamepad permissions.
+The new tab wrapper and iframe configuration match the `openMinasonWebV2()` implementation in `minasonclassroomfallback.html`: it opens `about:blank`, sets the same `Home - Classroom` title and favicon, uses the same dark loading overlay, and applies the same iframe title, permissions, sandbox and referrer policy.
 
-At launch time, it requests the latest commit on `minasonchicabison/clever` branch `main` from the GitHub API, validates the 40-character commit SHA, and loads `minason.online.svg` from jsDelivr pinned to that exact SHA inside the iframe. The tab itself remains on `about:blank`.
+The only functional URL change is that the hardcoded jsDelivr commit is resolved dynamically on every click through the GitHub API:
+`https://api.github.com/repos/minasonchicabison/clever/commits/main`
 
-Open `index.svg` directly as a top-level browser document. SVG scripts do not run when the SVG is embedded as an image inside another page. Pop-ups must be allowed for the launcher to open its detached tab.
+The returned 40-character SHA is validated and used in:
+`https://cdn.jsdelivr.net/gh/minasonchicabison/clever@<sha>/minason.online.svg`
+
+Open `index.svg` directly as a top-level browser document. SVG scripts do not run when the SVG is embedded as an image. Allow pop-ups for the launcher origin.
