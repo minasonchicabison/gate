@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title description">
+  <title id="title">Minason Web Launcher</title>
+  <desc id="description">A single centered button that opens the latest Minason Web SVG in a detached about:blank tab.</desc>
+  <rect width="1440" height="900" fill="#000"/>
+  <g id="launch-button" role="button" tabindex="0" aria-label="Click to open Minason Web" style="cursor:pointer">
+    <rect x="470" y="414" width="500" height="72" rx="12" fill="#fff"/>
+    <text x="720" y="459" text-anchor="middle" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600">Click to open Minason Web</text>
+    <rect x="472" y="416" width="496" height="68" rx="10" fill="none" stroke="transparent" stroke-width="4"/>
+  </g>
+  <script type="application/ecmascript"><![CDATA[
+    (() => {
+      const button = document.getElementById('launch-button');
+      const repository = 'minasonchicabison/clever';
+      const branch = 'main';
+      const filePath = 'minason.online.svg';
+
+      async function launch() {
+        const detachedTab = window.open('about:blank', '_blank');
+        if (!detachedTab) return;
+        try {
+          detachedTab.opener = null;
+          detachedTab.document.title = 'Opening Minason Web...';
+          detachedTab.document.body.textContent = 'Getting the latest Minason Web version...';
+          const response = await fetch(
+            `https://api.github.com/repos/${repository}/commits/${branch}`,
+            { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }
+          );
+          if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+          const commit = await response.json();
+          if (!/^[a-f0-9]{40}$/i.test(commit.sha || '')) throw new Error('Invalid commit SHA');
+          const url = `https://cdn.jsdelivr.net/gh/${repository}@${commit.sha}/${filePath}`;
+          detachedTab.location.replace(url);
+        } catch (error) {
+          detachedTab.document.title = 'Unable to open Minason Web';
+          detachedTab.document.body.textContent = 'Could not retrieve the latest commit from GitHub. Close this tab and try again.';
+        }
+      }
+
+      button.addEventListener('click', launch);
+      button.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          launch();
+        }
+      });
+    })();
+  ]]></script>
+</svg>
