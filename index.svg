@@ -53,7 +53,7 @@
         }
         var d = w.document;
         d.open();
-        d.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Home - Classroom</title><link rel="icon" href="' + ICON + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0a12;color:#c8c5e4;font:13px system-ui,sans-serif}#minasonWebV2Loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#c8c5e4;pointer-events:none;z-index:2}#minasonWebV2Loading small{display:block;margin-top:9px;color:#8581a8;font-size:11px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0a0a12}</style></head><body><div id="minasonWebV2Loading">Loading MINASON WEB V2…<small>Opening the application</small></div></body></html>');
+        d.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Home - Classroom</title><link rel="icon" href="' + ICON + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0a12;color:#c8c5e4;font:13px system-ui,sans-serif}#minasonWebV2Loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#c8c5e4;background:#0a0a12;pointer-events:none;z-index:2}#minasonWebV2Loading small{display:block;margin-top:9px;color:#8581a8;font-size:11px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0a0a12;visibility:hidden}</style></head><body><div id="minasonWebV2Loading">Loading MINASON WEB V2…<small>Opening the application</small></div></body></html>');
         d.close();
         /* Keep the wrapper's tab identity independent of the framed site's title and favicon. */
         try {
@@ -68,6 +68,12 @@
         f.setAttribute("allowfullscreen", "");
         f.setAttribute("referrerpolicy", "no-referrer");
         f.addEventListener("load", function () {
+            f.style.visibility = "visible";
+            try {
+                d.title = TITLE;
+            }
+            catch (e) {
+            }
             var loading = d.getElementById("minasonWebV2Loading");
             if (loading)
                 loading.remove();
