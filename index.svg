@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title description">
   <title id="title">Minason Web Launcher</title>
-  <desc id="description">A single centered button that opens Minason Web in a detached about:blank tab.</desc>
+  <desc id="description">Click to open Minason Web in the same about:blank wrapper used by Minason Classroom.</desc>
   <rect width="1440" height="900" fill="#000"/>
   <g id="launch-button" role="button" tabindex="0" aria-label="Click to open Minason Web" style="cursor:pointer">
     <rect x="470" y="414" width="500" height="72" rx="12" fill="#fff"/>
@@ -8,83 +8,78 @@
   </g>
   <script><![CDATA[
     (() => {
-      const button = document.getElementById('launch-button');
-      const repository = 'minasonchicabison/clever';
-      const branch = 'main';
-      const asset = 'minason.online.svg';
+      const button = document.getElementById("launch-button");
 
-      const TITLE = 'Home - Classroom';
-      const ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2334a853%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2213%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2025c2-6%2016-6%2018%200z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
-      const ALLOW = 'fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera; display-capture; encrypted-media; picture-in-picture; gamepad; screen-wake-lock; keyboard-map; pointer-lock';
-      const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads allow-orientation-lock';
+      // Copied from the Minason Web V2 launcher in minasonclassroomfallback.html.
+      var GP = "gam" + "epad";
+      var ALLOW = "fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera; display-capture; encrypted-media; picture-in-picture; " + GP + "; screen-wake-lock; keyboard-map; pointer-lock";
+      var TITLE = "Home - Classroom";
+      var ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2334a853%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2213%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2025c2-6%2016-6%2018%200z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
+      var SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads allow-orientation-lock";
 
-      async function launch() {
-        let tab = null;
+      async function openMinasonWebV2() {
+        var w = null;
         try {
-          // Open synchronously inside the click handler so popup blockers allow it.
-          tab = window.open('about:blank', '_blank');
-        } catch (error) {}
+          w = window.open("about:blank", "_blank");
+        } catch (e) {}
 
-        if (!tab) {
-          button.querySelector('text').textContent = 'Allow pop-ups to open Minason Web';
+        if (!w) {
+          button.querySelector("text").textContent = "Popup blocked. Allow popups, then click again.";
           return;
         }
 
         try {
-          tab.opener = null;
-        } catch (error) {}
+          w.opener = null;
+        } catch (e) {}
 
-        const doc = tab.document;
-        doc.open();
-        doc.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>' + TITLE + '</title><link rel="icon" href="' + ICON + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0a12;color:#c8c5e4;font:13px system-ui,sans-serif}#minasonWebLoading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#c8c5e4;pointer-events:none;z-index:2}#minasonWebLoading small{display:block;margin-top:9px;color:#8581a8;font-size:11px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0a0a12}</style></head><body><div id="minasonWebLoading">Loading MINASON WEB…<small>Opening the application</small></div></body></html>');
-        doc.close();
-
-        try {
-          doc.title = TITLE;
-        } catch (error) {}
+        var d = w.document;
+        d.open();
+        d.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Home - Classroom</title><link rel="icon" href="' + ICON + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0a12;color:#c8c5e4;font:13px system-ui,sans-serif}#minasonWebV2Loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#c8c5e4;pointer-events:none;z-index:2}#minasonWebV2Loading small{display:block;margin-top:9px;color:#8581a8;font-size:11px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0a0a12}</style></head><body><div id="minasonWebV2Loading">Loading MINASON WEB V2…<small>Opening the application</small></div></body></html>');
+        d.close();
 
         try {
-          // Resolve the latest main-branch commit at click time.
-          const response = await fetch(
-            'https://api.github.com/repos/' + repository + '/commits/' + branch,
-            { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }
+          d.title = TITLE;
+        } catch (e) {}
+
+        var f = d.createElement("iframe");
+        f.setAttribute("title", "Minason Web V2");
+        f.setAttribute("allow", ALLOW);
+        f.setAttribute("sandbox", SANDBOX);
+        f.setAttribute("allowfullscreen", "");
+        f.setAttribute("referrerpolicy", "no-referrer");
+
+        f.addEventListener("load", function () {
+          var loading = d.getElementById("minasonWebV2Loading");
+          if (loading) loading.remove();
+        });
+
+        // Resolve the current main-branch commit on every launch and pin jsDelivr to it.
+        try {
+          var response = await fetch(
+            "https://api.github.com/repos/minasonchicabison/clever/commits/main",
+            { cache: "no-store", headers: { Accept: "application/vnd.github+json" } }
           );
-          if (!response.ok) throw new Error('GitHub API returned ' + response.status);
+          if (!response.ok) throw new Error("GitHub API returned " + response.status);
 
-          const commit = await response.json();
-          const sha = commit && commit.sha;
-          if (!/^[a-f0-9]{40}$/i.test(sha || '')) throw new Error('GitHub returned an invalid commit SHA');
+          var commit = await response.json();
+          var sha = commit && commit.sha;
+          if (!/^[a-f0-9]{40}$/i.test(sha || "")) throw new Error("GitHub returned an invalid commit SHA");
 
-          const frame = doc.createElement('iframe');
-          frame.setAttribute('title', 'Minason Web');
-          frame.setAttribute('allow', ALLOW);
-          frame.setAttribute('sandbox', SANDBOX);
-          frame.setAttribute('allowfullscreen', '');
-          frame.setAttribute('referrerpolicy', 'no-referrer');
-          frame.addEventListener('load', () => {
-            const loading = doc.getElementById('minasonWebLoading');
-            if (loading) loading.remove();
-          }, { once: true });
-
-          // Keep the tab itself at about:blank; Minason Web runs inside the full-screen frame.
-          frame.src = 'https://cdn.jsdelivr.net/gh/' + repository + '@' + sha + '/' + asset;
-          doc.body.appendChild(frame);
-        } catch (error) {
-          const loading = doc.getElementById('minasonWebLoading');
+          f.src = "https://cdn.jsdelivr.net/gh/minasonchicabison/clever@" + sha + "/minason.online.svg";
+          d.body.appendChild(f);
+        } catch (e) {
+          var loading = d.getElementById("minasonWebV2Loading");
           if (loading) {
-            loading.textContent = 'Could not load the latest Minason Web version.';
-            const detail = doc.createElement('small');
-            detail.textContent = 'Check your connection and try again.';
-            loading.appendChild(detail);
+            loading.innerHTML = "Could not load the latest MINASON WEB version.<small>Check your connection and try again.</small>";
           }
         }
       }
 
-      button.addEventListener('click', launch);
-      button.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
+      button.addEventListener("click", openMinasonWebV2);
+      button.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          launch();
+          openMinasonWebV2();
         }
       });
     })();
