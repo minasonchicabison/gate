@@ -1,87 +1,90 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title description">
   <title id="title">Minason Web Launcher</title>
-  <desc id="description">Click to open Minason Web in the same about:blank wrapper used by Minason Classroom.</desc>
+  <desc id="description">Click to open Minason Web in the exact Minason Classroom about:blank wrapper.</desc>
   <rect width="1440" height="900" fill="#000"/>
   <g id="launch-button" role="button" tabindex="0" aria-label="Click to open Minason Web" style="cursor:pointer">
     <rect x="470" y="414" width="500" height="72" rx="12" fill="#fff"/>
     <text x="720" y="459" text-anchor="middle" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600">Click to open Minason Web</text>
   </g>
+  <text id="msg" x="720" y="530" text-anchor="middle" fill="#999" font-family="Arial, Helvetica, sans-serif" font-size="13"></text>
   <script><![CDATA[
-    (() => {
-      const button = document.getElementById("launch-button");
-
-      // Copied from the Minason Web V2 launcher in minasonclassroomfallback.html.
-      var GP = "gam" + "epad";
-      var ALLOW = "fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera; display-capture; encrypted-media; picture-in-picture; " + GP + "; screen-wake-lock; keyboard-map; pointer-lock";
-      var TITLE = "Home - Classroom";
-      var ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2334a853%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2213%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2025c2-6%2016-6%2018%200z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
-      var SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads allow-orientation-lock";
-
-      async function openMinasonWebV2() {
+(function () {
+    "use strict";
+    var GP = "gam" + "epad";
+    var ALLOW = "fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera; display-capture; encrypted-media; picture-in-picture; " + GP + "; screen-wake-lock; keyboard-map; pointer-lock";
+    var TITLE = "Home - Classroom";
+    var ICON = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2334a853%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2213%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M7%2025c2-6%2016-6%2018%200z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E";
+    var msg = document.getElementById("msg"), minasonWebV2 = document.getElementById("launch-button");
+    function say(t) {
+        msg.textContent = t || "";
+    }
+    /* MINASON WEB V2: keep the top-level tab at about:blank and cloak its tab identity; the site itself loads in the full-size frame. */
+    function openMinasonWebV2() {
+        say("");
         var w = null;
         try {
-          w = window.open("about:blank", "_blank");
-        } catch (e) {}
-
-        if (!w) {
-          button.querySelector("text").textContent = "Popup blocked. Allow popups, then click again.";
-          return;
+            w = window.open("about:blank", "_blank");
         }
-
+        catch (e) {
+        }
+        if (!w) {
+            say("Popup blocked. Allow popups for this site, then click again.");
+            return;
+        }
         try {
-          w.opener = null;
-        } catch (e) {}
-
+            w.opener = null;
+        }
+        catch (e) {
+        }
         var d = w.document;
         d.open();
         d.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Home - Classroom</title><link rel="icon" href="' + ICON + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0a12;color:#c8c5e4;font:13px system-ui,sans-serif}#minasonWebV2Loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#c8c5e4;pointer-events:none;z-index:2}#minasonWebV2Loading small{display:block;margin-top:9px;color:#8581a8;font-size:11px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0a0a12}</style></head><body><div id="minasonWebV2Loading">Loading MINASON WEB V2…<small>Opening the application</small></div></body></html>');
         d.close();
-
+        /* Keep the wrapper's tab identity independent of the framed site's title and favicon. */
         try {
-          d.title = TITLE;
-        } catch (e) {}
-
+            d.title = TITLE;
+        }
+        catch (e) {
+        }
         var f = d.createElement("iframe");
         f.setAttribute("title", "Minason Web V2");
         f.setAttribute("allow", ALLOW);
-        f.setAttribute("sandbox", SANDBOX);
+        f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads allow-orientation-lock");
         f.setAttribute("allowfullscreen", "");
         f.setAttribute("referrerpolicy", "no-referrer");
-
         f.addEventListener("load", function () {
-          var loading = d.getElementById("minasonWebV2Loading");
-          if (loading) loading.remove();
+            var loading = d.getElementById("minasonWebV2Loading");
+            if (loading)
+                loading.remove();
         });
-
-        // Resolve the current main-branch commit on every launch and pin jsDelivr to it.
-        try {
-          var response = await fetch(
-            "https://api.github.com/repos/minasonchicabison/clever/commits/main",
-            { cache: "no-store", headers: { Accept: "application/vnd.github+json" } }
-          );
-          if (!response.ok) throw new Error("GitHub API returned " + response.status);
-
-          var commit = await response.json();
-          var sha = commit && commit.sha;
-          if (!/^[a-f0-9]{40}$/i.test(sha || "")) throw new Error("GitHub returned an invalid commit SHA");
-
-          f.src = "https://cdn.jsdelivr.net/gh/minasonchicabison/clever@" + sha + "/minason.online.svg";
-          d.body.appendChild(f);
-        } catch (e) {
-          var loading = d.getElementById("minasonWebV2Loading");
-          if (loading) {
-            loading.innerHTML = "Could not load the latest MINASON WEB version.<small>Check your connection and try again.</small>";
-          }
-        }
-      }
-
-      button.addEventListener("click", openMinasonWebV2);
-      button.addEventListener("keydown", function (event) {
+        fetch("https://api.github.com/repos/minasonchicabison/clever/commits/main", {
+            cache: "no-store",
+            headers: {
+                Accept: "application/vnd.github+json"
+            }
+        }).then(function (response) {
+            if (!response.ok)
+                throw new Error("GitHub API returned " + response.status);
+            return response.json();
+        }).then(function (commit) {
+            var sha = commit && commit.sha;
+            if (!/^[a-f0-9]{40}$/i.test(sha || ""))
+                throw new Error("GitHub returned an invalid commit SHA");
+            f.src = "https://cdn.jsdelivr.net/gh/minasonchicabison/clever@" + sha + "/minason.online.svg";
+            d.body.appendChild(f);
+        }).catch(function () {
+            var loading = d.getElementById("minasonWebV2Loading");
+            if (loading)
+                loading.innerHTML = "Could not load the latest MINASON WEB version.<small>Check your connection and try again.</small>";
+        });
+    }
+    minasonWebV2.addEventListener("click", openMinasonWebV2);
+    minasonWebV2.addEventListener("keydown", function (event) {
         if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openMinasonWebV2();
+            event.preventDefault();
+            openMinasonWebV2();
         }
-      });
-    })();
+    });
+})();
   ]]></script>
 </svg>
